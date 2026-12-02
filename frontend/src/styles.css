@@ -1,0 +1,1133 @@
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+
+/* ========================================
+   1. GLOBAL STYLES
+======================================== */
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #172536;
+  background: #fff;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* ========================================
+   2. TOP BAR
+======================================== */
+
+.top {
+  height: 34px;
+  background: #102b46;
+  color: #dce7ef;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 max(calc((100% - 1200px) / 2), 24px);
+  font-size: 11px;
+  letter-spacing: 0.3px;
+}
+
+/* ========================================
+   3. HEADER AND NAVIGATION
+======================================== */
+
+.header {
+  max-width: 1200px;
+  margin: auto;
+  min-height: 94px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #e8edf1;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+  font-weight: 800;
+  font-size: 18px;
+  color: #102b46;
+}
+
+.brand img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.brand b {
+  color: #d99a25;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 17px;
+  flex: 1;
+  flex-wrap: wrap;
+}
+
+.nav a {
+  text-transform: capitalize;
+  font-size: 12px;
+  font-weight: 700;
+  color: #26394c;
+}
+
+.nav a:hover,
+.search-link:hover {
+  color: #d99a25;
+}
+
+.search-link {
+  display: flex;
+}
+
+.mobile-toggle {
+  display: none;
+  background: none;
+  border: 0;
+}
+
+/* ========================================
+   4. GENERAL LAYOUT
+======================================== */
+
+.container {
+  max-width: 1160px;
+  margin: auto;
+  padding: 0 22px;
+}
+
+.ad-space {
+  height: 90px;
+  background: #fafbfc;
+  border: 1px dashed #e5e9ed;
+  color: #b5bdc5;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  margin: 22px 0 30px;
+}
+
+/* ========================================
+   5. HOMEPAGE
+======================================== */
+
+.home-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 26px;
+  align-items: stretch;
+}
+
+.latest-panel {
+  border: 1px solid #e8edf1;
+  padding: 20px 22px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid #e9edf0;
+  padding-bottom: 13px;
+  margin-bottom: 18px;
+}
+
+.section-heading h1,
+.section-heading h2 {
+  font-family: 'Playfair Display', serif;
+  text-transform: capitalize;
+  font-size: 24px;
+  margin: 0;
+}
+
+.section-heading h2 i {
+  display: inline-block;
+  width: 5px;
+  height: 22px;
+  background: #d99a25;
+  margin-right: 10px;
+  vertical-align: -4px;
+}
+
+.section-heading > span {
+  font-size: 10px;
+  color: #d99a25;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.section-heading > a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: #c68b1d;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.latest-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.latest-row:last-child {
+  border: 0;
+}
+
+.latest-row h3 {
+  font-size: 13px;
+  line-height: 1.45;
+  margin: 0 0 7px;
+  font-weight: 700;
+}
+
+.latest-row small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #9aa5ae;
+  font-size: 10px;
+}
+
+.latest-row > svg {
+  color: #d99a25;
+  flex-shrink: 0;
+}
+
+/* ========================================
+   6. FEATURED STORY
+======================================== */
+
+.feature-card {
+  position: relative;
+  min-height: 390px;
+  background: #102b46;
+  color: #fff;
+  overflow: hidden;
+}
+
+.feature-card .thumb,
+.feature-card .thumb img {
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  object-fit: cover;
+}
+
+.feature-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(6, 22, 37, 0.95),
+    rgba(6, 22, 37, 0.05) 75%
+  );
+}
+
+.feature-card .post-copy {
+  position: absolute;
+  z-index: 1;
+  bottom: 25px;
+  left: 26px;
+  right: 26px;
+}
+
+.feature-card h3 {
+  font: 700 27px/1.25 'Playfair Display', serif;
+  margin: 10px 0;
+}
+
+.feature-card p {
+  font-size: 11px;
+  color: #d4dce3;
+}
+
+.category-tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #d99a25;
+  font-weight: 700;
+}
+
+.empty-feature {
+  background: #102b46;
+  color: #fff;
+  min-height: 390px;
+  padding: 55px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.empty-feature h1 {
+  font: 800 34px 'Playfair Display', serif;
+}
+
+/* ========================================
+   7. CATEGORY AND STORY CARDS
+======================================== */
+
+.category-section {
+  margin: 48px 0;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.post-card {
+  border: 1px solid #e9edf0;
+  display: block;
+  transition: transform 0.2s;
+}
+
+.post-card:hover {
+  transform: translateY(-3px);
+}
+
+.post-card .thumb {
+  height: 155px;
+  position: relative;
+  background: #edf1f4;
+}
+
+.post-card .thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.post-copy {
+  padding: 14px;
+}
+
+.post-copy h3 {
+  font: 700 16px/1.35 'Playfair Display', serif;
+  margin: 8px 0 10px;
+}
+
+.post-copy p {
+  font-size: 10px;
+  color: #8c99a4;
+  margin: 0;
+}
+
+.play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+}
+
+.notice {
+  padding: 14px;
+  background: #fff8e9;
+  border-left: 3px solid #d99a25;
+  font-size: 13px;
+}
+
+/* ========================================
+   8. GENERAL PAGES
+======================================== */
+
+.page {
+  padding-top: 42px;
+  padding-bottom: 65px;
+  min-height: 55vh;
+}
+
+.page > .section-heading {
+  margin-bottom: 28px;
+}
+
+/* ========================================
+   9. ARTICLE PAGE
+======================================== */
+
+.article {
+  max-width: 850px;
+  padding-top: 55px;
+  padding-bottom: 80px;
+}
+
+.article h1 {
+  font: 800 40px/1.15 'Playfair Display', serif;
+  margin: 12px 0;
+}
+
+.byline {
+  color: #8d99a3;
+  font-size: 12px;
+  margin-bottom: 25px;
+}
+
+.article-image {
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+}
+
+.article-content {
+  font-size: 17px;
+  line-height: 1.85;
+  color: #344454;
+  padding-top: 20px;
+}
+
+.article-content img {
+  max-width: 100%;
+}
+
+/* ========================================
+   10. FOOTER
+======================================== */
+
+footer {
+  background: #102b46;
+  color: #dce5ec;
+  margin-top: 35px;
+}
+
+.footer-inner {
+  max-width: 1160px;
+  margin: auto;
+  padding: 48px 22px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 45px;
+}
+
+.footer-inner h4 {
+  color: #fff;
+  margin: 0 0 16px;
+}
+
+.footer-inner a {
+  display: block;
+  font-size: 12px;
+  color: #c4d0d9;
+  margin: 10px 0;
+  text-transform: capitalize;
+}
+
+.footer-brand img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+}
+
+.footer-brand h2 {
+  font: 700 22px 'Playfair Display', serif;
+  margin: 6px 0;
+}
+
+.footer-brand p {
+  max-width: 290px;
+  color: #aebdca;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.copyright {
+  text-align: center;
+  border-top: 1px solid #29445c;
+  padding: 18px;
+  font-size: 10px;
+  color: #9eafbd;
+}
+
+/* ========================================
+   11. LOGIN PAGE
+======================================== */
+
+.auth-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(
+      120deg,
+      rgba(12, 35, 56, 0.95),
+      rgba(12, 35, 56, 0.75)
+    ),
+    url('/newpac.jpg') center / cover;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.auth-card {
+  background: #fff;
+  width: min(100%, 420px);
+  padding: 38px;
+  border-radius: 5px;
+  box-shadow: 0 18px 55px #071b2d55;
+}
+
+.auth-logo {
+  display: block;
+  text-align: center;
+}
+
+.auth-logo img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.auth-card h1 {
+  text-align: center;
+  font: 700 27px 'Playfair Display', serif;
+  margin: 12px 0 4px;
+}
+
+.auth-card > p {
+  text-align: center;
+  color: #84909b;
+  font-size: 12px;
+  margin: 0 0 25px;
+}
+
+.auth-card label,
+.editor label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 14px 0;
+}
+
+.auth-card input,
+.editor input,
+.editor textarea,
+.editor select,
+.search-input {
+  width: 100%;
+  border: 1px solid #dfe5e9;
+  padding: 12px;
+  margin-top: 7px;
+  outline: none;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.auth-card input:focus,
+.editor input:focus,
+.editor textarea:focus,
+.editor select:focus {
+  border-color: #d99a25;
+}
+
+.primary {
+  border: 0;
+  background: #d99a25;
+  color: #172536;
+  font-weight: 700;
+  padding: 13px 20px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.primary:hover {
+  opacity: 0.9;
+}
+
+.auth-card .primary {
+  width: 100%;
+  margin-top: 12px;
+  background: #102b46;
+  color: #fff;
+}
+
+.back-home {
+  display: block;
+  text-align: center;
+  margin-top: 18px;
+  color: #83909b;
+  font-size: 12px;
+}
+
+.error {
+  color: #b52b2b !important;
+}
+
+/* ========================================
+   12. ADMIN DASHBOARD
+======================================== */
+
+.admin {
+  min-height: 100vh;
+  background: #f4f6f8;
+  display: grid;
+  grid-template-columns: 235px 1fr;
+}
+
+.admin aside {
+  background: #102b46;
+  color: white;
+  padding: 25px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.admin-brand {
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-brand img {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+}
+
+.admin aside p {
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  color: #91a7b9;
+  margin-top: 28px;
+}
+
+.admin aside > a:not(.admin-brand) {
+  font-size: 13px;
+  color: #d2dce4;
+}
+
+.admin aside button {
+  margin-top: auto;
+  background: transparent;
+  border: 1px solid #486078;
+  color: #fff;
+  padding: 11px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.admin-main {
+  padding: 35px;
+  min-width: 0;
+}
+
+.admin-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-top small {
+  font-size: 10px;
+  color: #d99a25;
+  letter-spacing: 1px;
+}
+
+.admin-top h1 {
+  font: 700 29px 'Playfair Display', serif;
+  margin: 6px 0 24px;
+}
+
+.admin-top > span {
+  font-size: 12px;
+  color: #8995a0;
+}
+
+/* Dashboard statistics */
+
+.admin-stats {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.admin-stats div {
+  background: #fff;
+  padding: 18px 22px;
+  min-width: 180px;
+  border: 1px solid #e8edf1;
+}
+
+.admin-stats span,
+.admin-stats b {
+  display: block;
+}
+
+.admin-stats span {
+  font-size: 11px;
+  color: #8995a0;
+}
+
+.admin-stats b {
+  font-size: 26px;
+  margin-top: 8px;
+}
+
+/* Dashboard columns */
+
+.admin-columns {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 20px;
+}
+
+.editor {
+  background: #fff;
+  padding: 23px;
+  border: 1px solid #e8edf1;
+  min-width: 0;
+}
+
+.editor h2 {
+  font: 700 19px 'Playfair Display', serif;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 15px;
+}
+
+.editor label {
+  font-size: 11px;
+  color: #526170;
+}
+
+.editor textarea {
+  resize: vertical;
+  min-height: 130px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+/* ========================================
+   13. STORY MANAGEMENT
+======================================== */
+
+.manage-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #edf0f2;
+  padding: 13px 0;
+}
+
+.manage-row b,
+.manage-row small {
+  display: block;
+}
+
+.manage-row b {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.manage-row small {
+  font-size: 10px;
+  color: #8b98a2;
+  margin-top: 5px;
+}
+
+.manage-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.manage-row button {
+  border: 0;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 3px;
+  background: #fff1f0;
+  color: #b33b35;
+}
+
+.manage-row .edit-button {
+  background: #edf5ff;
+  color: #245c91;
+}
+
+.manage-row button:hover {
+  opacity: 0.8;
+}
+
+.cancel-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  background: #edf0f3;
+  border: 0;
+  color: #344454;
+  padding: 13px 16px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.editor button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ========================================
+   14. CONTACT AND SEARCH
+======================================== */
+
+.contact {
+  max-width: 720px;
+}
+
+.search-input {
+  max-width: 600px;
+  margin-bottom: 25px;
+}
+
+/* ========================================
+   15. TABLET RESPONSIVENESS
+======================================== */
+
+@media (max-width: 1050px) {
+  .header {
+    flex-wrap: wrap;
+    min-height: 75px;
+  }
+
+  .mobile-toggle {
+    display: block;
+    margin-left: auto;
+  }
+
+  .nav {
+    display: none;
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    padding: 12px 0;
+  }
+
+  .nav.open {
+    display: flex;
+  }
+
+  .search-link {
+    margin-left: 5px;
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ========================================
+   16. MOBILE RESPONSIVENESS
+======================================== */
+
+@media (max-width: 700px) {
+  .top {
+    padding: 0 14px;
+    font-size: 9px;
+  }
+
+  .header {
+    padding: 10px 15px;
+  }
+
+  .brand img {
+    width: 43px;
+    height: 43px;
+  }
+
+  .nav {
+    gap: 12px;
+  }
+
+  .nav a {
+    font-size: 11px;
+  }
+
+  .container {
+    padding: 0 15px;
+  }
+
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .feature-card {
+    min-height: 330px;
+  }
+
+  .latest-panel {
+    padding: 16px;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .post-card .thumb {
+    height: 115px;
+  }
+
+  .post-copy {
+    padding: 10px;
+  }
+
+  .post-copy h3 {
+    font-size: 14px;
+  }
+
+  .category-section {
+    margin: 34px 0;
+  }
+
+  .section-heading h1,
+  .section-heading h2 {
+    font-size: 21px;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .article h1 {
+    font-size: 30px;
+  }
+
+  .article-content {
+    font-size: 15px;
+  }
+
+  .admin {
+    grid-template-columns: 1fr;
+  }
+
+  .admin aside {
+    padding: 12px 18px;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .admin aside p {
+    display: none;
+  }
+
+  .admin aside button {
+    margin: 0 0 0 auto;
+  }
+
+  .admin-main {
+    padding: 18px;
+  }
+
+  .admin-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stats div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .admin-top > span {
+    display: none;
+  }
+}
+
+/* ========================================
+   17. SMALL MOBILE SCREENS
+======================================== */
+
+@media (max-width: 420px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .post-card .thumb {
+    height: 175px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-inner {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .manage-row {
+    align-items: flex-start;
+  }
+
+  .manage-actions {
+    gap: 4px;
+  }
+
+  .admin-stats {
+    gap: 8px;
+  }
+
+  .admin-stats div {
+    padding: 12px;
+  }
+}
+
+
+/* =====================================
+   GLAJ NEWS - SOCIAL MEDIA SHARING
+===================================== */
+
+.social-share {
+  margin: 35px 0;
+  padding: 22px;
+  border-top: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.social-share h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.social-share > p {
+  margin-bottom: 16px;
+  color: #666;
+}
+
+.share-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.share-buttons a,
+.share-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 5px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.share-buttons a:hover,
+.share-buttons button:hover {
+  opacity: 0.85;
+}
+
+.share-buttons button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.share-native {
+  background: #173b65;
+}
+
+.share-facebook {
+  background: #1877f2;
+}
+
+.share-whatsapp {
+  background: #25d366;
+}
+
+.share-x {
+  background: #111;
+}
+
+.share-telegram {
+  background: #229ed9;
+}
+
+.share-copy {
+  background: #555;
+}
+
+.share-message {
+  margin-top: 14px;
+  font-size: 14px;
+  color: #187a42;
+}
+
+.social-share > small {
+  display: block;
+  margin-top: 12px;
+  color: #777;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .share-buttons a,
+  .share-buttons button {
+    flex: 1 1 40%;
+  }
+
+  .social-share {
+    padding: 15px;
+  }
+}
