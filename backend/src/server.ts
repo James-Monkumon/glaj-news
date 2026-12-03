@@ -416,6 +416,15 @@ app.get('/social/posts/:id', async (req, res) => {
     );
     res.setHeader('X-Robots-Tag', 'index, follow');
 
+    // Helmet's default Content-Security-Policy only permits same-origin images.
+    // This page intentionally embeds the article's Cloudinary image, so use a
+    // narrowly scoped policy for this HTML response only. The rest of the API
+    // continues using Helmet's normal security headers.
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'none'; img-src https://res.cloudinary.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    );
+
     return res.status(200).type('html').send(html);
   } catch (error) {
     console.error('Social metadata error:', error);
