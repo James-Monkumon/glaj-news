@@ -1,6 +1,4 @@
-
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
       "source": "/posts/:id",
@@ -8,7 +6,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(?i)(facebookexternalhit|facebot|whatsapp|twitterbot|telegrambot|linkedinbot|slackbot|discordbot|pinterest|skypeuripreview|redditbot|embedly|quora link preview)"
+          "value": ".*(facebookexternalhit|Facebot|facebookcatalog|WhatsApp|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot|Pinterestbot|Pinterest|SkypeUriPreview|redditbot|Embedly|Quora Link Preview).*"
         }
       ],
       "destination": "https://glaj-news-api.onrender.com/social/posts/:id"
