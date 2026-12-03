@@ -175,6 +175,93 @@ const publicPost = `
   created_at AS "createdAt"
 `;
 
+
+// --------------------------------------------------
+// SOCIAL SHARING HELPERS
+// --------------------------------------------------
+
+const siteUrl = (process.env.SITE_URL || 'https://glajnews.com').replace(/\/$/, '');
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function makePlainText(value: unknown): string {
+  return String(value ?? '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;|&#160;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function safeHttpUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) {
+    return null;
+  }
+
+  try {
+    const parsed = new URL(value);
+
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      return null;
+    }
+
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function getSocialImageUrl(
+  imageUrl: unknown,
+  fileType: unknown
+): string | null {
+  const safeUrl = safeHttpUrl(imageUrl);
+
+  if (!safeUrl) {
+    return null;
+  }
+
+  if (String(fileType ?? '').toLowerCase() !== 'video') {
+    return safeUrl;
+  }
+
+  // Cloudinary can generate a JPG thumbnail from an uploaded video.
+  // For videos stored outside Cloudinary, omit og:image rather than
+  // incorrectly telling social platforms that an MP4 file is an image.
+  try {
+    const parsed = new URL(safeUrl);
+
+    if (
+      parsed.hostname === 'res.cloudinary.com' &&
+      parsed.pathname.includes('/video/upload/')
+    ) {
+      parsed.pathname = parsed.pathname
+        .replace('/video/upload/', '/video/upload/so_0/')
+        .replace(/\.(mp4|webm|mov|m4v)$/i, '.jpg');
+
+      return parsed.toString();
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
 // --------------------------------------------------
 // CLOUDINARY CONFIGURATION
 // --------------------------------------------------
@@ -223,6 +310,120 @@ app.get('/api/health', (_req, res) => {
     status: 'ok',
     service: 'glajnews-api',
   });
+});
+
+
+// --------------------------------------------------
+// SOCIAL SHARING: ARTICLE HTML WITH OPEN GRAPH METADATA
+// --------------------------------------------------
+// Vercel will route social-media crawlers from /posts/:id to this endpoint.
+// Normal visitors continue to receive the regular React application.
+// This endpoint deliberately does not increment the article view count.
+
+app.get('/social/posts/:id', async (req, res) => {
+  try {
+    const result = await pool.query(
+      `SELECT
+        id,
+        title,
+        content,
+        image_url AS "imageUrl",
+        file_type AS "fileType",
+        category,
+        created_at AS "createdAt"
+       FROM posts
+       WHERE id::text = $1
+       AND is_active = TRUE
+       AND is_approved = TRUE`,
+      [req.params.id]
+    );
+
+    const post = result.rows[0];
+
+    if (!post) {
+      return res.status(404).type('text/plain').send('Article not found');
+    }
+
+    const title = String(post.title || 'GLAJ News');
+    const plainContent = makePlainText(post.content);
+    const description = plainContent
+      ? plainContent.slice(0, 240)
+      : `${title} — Read the latest news on GLAJ News.`;
+    const canonicalUrl = `${siteUrl}/posts/${encodeURIComponent(String(post.id))}`;
+    const socialImageUrl = getSocialImageUrl(post.imageUrl, post.fileType);
+    const category = String(post.category || 'News');
+    const publishedAt = post.createdAt
+      ? new Date(post.createdAt).toISOString()
+      : null;
+
+    const safeTitle = escapeHtml(title);
+    const safeDescription = escapeHtml(description);
+    const safeCanonicalUrl = escapeHtml(canonicalUrl);
+    const safeCategory = escapeHtml(category);
+    const safeImageUrl = socialImageUrl ? escapeHtml(socialImageUrl) : null;
+
+    const imageMetadata = safeImageUrl
+      ? `
+    <meta property="og:image" content="${safeImageUrl}" />
+    <meta property="og:image:secure_url" content="${safeImageUrl}" />
+    <meta property="og:image:alt" content="${safeTitle}" />
+    <meta name="twitter:image" content="${safeImageUrl}" />`
+      : '';
+
+    const articleMetadata = publishedAt
+      ? `<meta property="article:published_time" content="${escapeHtml(publishedAt)}" />`
+      : '';
+
+    const html = `<!doctype html>
+<html lang="en-NG">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${safeTitle} | GLAJ News</title>
+  <meta name="description" content="${safeDescription}" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="${safeCanonicalUrl}" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="GLAJ News" />
+  <meta property="og:locale" content="en_NG" />
+  <meta property="og:title" content="${safeTitle}" />
+  <meta property="og:description" content="${safeDescription}" />
+  <meta property="og:url" content="${safeCanonicalUrl}" />
+  <meta property="article:section" content="${safeCategory}" />
+  ${articleMetadata}
+  ${imageMetadata}
+
+  <meta name="twitter:card" content="${safeImageUrl ? 'summary_large_image' : 'summary'}" />
+  <meta name="twitter:title" content="${safeTitle}" />
+  <meta name="twitter:description" content="${safeDescription}" />
+</head>
+<body>
+  <main>
+    <article>
+      <h1>${safeTitle}</h1>
+      <p>${safeDescription}</p>
+      ${safeImageUrl ? `<img src="${safeImageUrl}" alt="${safeTitle}" />` : ''}
+      <p><a href="${safeCanonicalUrl}">Read the full story on GLAJ News</a></p>
+    </article>
+  </main>
+</body>
+</html>`;
+
+    res.setHeader(
+      'Cache-Control',
+      'public, max-age=0, s-maxage=300, stale-while-revalidate=600'
+    );
+    res.setHeader('X-Robots-Tag', 'index, follow');
+
+    return res.status(200).type('html').send(html);
+  } catch (error) {
+    console.error('Social metadata error:', error);
+
+    return res.status(500).type('text/plain').send(
+      'Could not load this article preview'
+    );
+  }
 });
 
 // --------------------------------------------------
