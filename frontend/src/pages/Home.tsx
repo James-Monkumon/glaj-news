@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, ArrowRight } from 'lucide-react';
@@ -6,24 +7,61 @@ import { Shell } from '../components/layout/SiteLayout';
 import { PostCard } from '../components/news/PostCard';
 import { categories, normalizeCategory, normalizeStoryType } from '../utils/categories';
 
+const CACHE_KEY = 'glaj-news-home-posts';
+
+// Read previously saved articles before rendering the homepage.
+function readCachedPosts(): Post[] {
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (!cached) return [];
+
+    const parsed = JSON.parse(cached);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 /* HOME PAGE */
 
 export function Home() {
-  const [posts, setPosts] = useState<Post[]>([]);
+  const [posts, setPosts] = useState<Post[]>(() => readCachedPosts());
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => posts.length === 0);
 
   useEffect(() => {
     let active = true;
+
+    // Fetch fresh stories without removing the existing cached stories.
     request<{ posts: Post[] }>('/posts')
-      .then((result) => { if (active) setPosts(result.posts); })
-      .catch((err) => { if (active) setError(err.message); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .then((result) => {
+        if (!active) return;
+
+        const freshPosts = result.posts || [];
+
+        setPosts(freshPosts);
+        setError('');
+
+        // Save fresh articles for the next visit.
+        try {
+          localStorage.setItem(CACHE_KEY, JSON.stringify(freshPosts));
+        } catch {
+          // The homepage still works if browser storage is unavailable.
+        }
+      })
+      .catch((err) => {
+        if (active) setError(err.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Always sort stories by publication date, newest first.
-  // This ensures the newest Trending story becomes the featured story.
   const sortedPosts = [...posts].sort((a, b) => {
     const dateA = new Date(a.createdAt).getTime();
     const dateB = new Date(b.createdAt).getTime();
@@ -81,7 +119,6 @@ export function Home() {
                 )}
               </div>
 
-              {/* The newest Trending story always owns the featured picture. */}
               <PostCard post={trending[0]} featured />
             </div>
           </section>
@@ -147,12 +184,16 @@ export function Home() {
 
         {error && (
           <p className="notice">
-            API connection: {error}. Check your backend.
+            {posts.length
+              ? 'Could not refresh the news. Showing previously saved stories.'
+              : `API connection: ${error}`}
           </p>
         )}
 
         {loading && !posts.length && (
-          <p className="notice" role="status">Loading the latest news…</p>
+          <p className="notice" role="status">
+            Loading news for your first visit…
+          </p>
         )}
 
         {!loading && !posts.length && !error && (
