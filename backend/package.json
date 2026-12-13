@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch src/dev.ts",
     "build": "tsc",
-    "start": "node dist/server.js",
+    "start": "node dist/dev.js",
     "db:migrate": "tsx src/migrate.ts",
     "admin:create": "tsx src/create-admin.ts"
   },

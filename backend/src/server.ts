@@ -13,12 +13,10 @@ import rateLimit from 'express-rate-limit';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { z } from 'zod';
-import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
 import { pool } from './db.js';
 
 const app = express();
-const port = Number(process.env.PORT || 4000);
 const secret: string = process.env.JWT_SECRET || '';
 
 if (!secret) {
@@ -280,36 +278,26 @@ if (cloudinaryConfigured) {
   });
 }
 
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 50 * 1024 * 1024,
-  },
-  fileFilter: (_req, file, callback) => {
-    const allowed =
-      /^(image\/(jpeg|png|webp|gif)|video\/(mp4|webm|quicktime))$/;
-
-    if (!allowed.test(file.mimetype)) {
-      return callback(
-        new Error(
-          'Only JPEG, PNG, WebP, GIF, MP4, WebM and MOV files are allowed'
-        )
-      );
-    }
-
-    return callback(null, true);
-  },
-});
-
 // --------------------------------------------------
 // HEALTH CHECK
 // --------------------------------------------------
 
-app.get('/api/health', (_req, res) => {
-  return res.json({
-    status: 'ok',
-    service: 'glajnews-api',
-  });
+app.get('/api/health', async (_req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    return res.json({
+      status: 'ok',
+      service: 'glajnews-api',
+      database: 'connected',
+    });
+  } catch (error) {
+    console.error('Health check database error:', error);
+    return res.status(503).json({
+      status: 'error',
+      service: 'glajnews-api',
+      database: 'unavailable',
+    });
+  }
 });
 
 
@@ -521,78 +509,35 @@ app.get('/api/auth/me', auth(), (req: Request, res: Response) => {
 });
 
 // --------------------------------------------------
-// MEDIA UPLOAD
+// CLOUDINARY SIGNED UPLOAD
+// Files upload directly from the browser to Cloudinary. This avoids
+// sending large media files through a Vercel Function request body.
 // --------------------------------------------------
 
-app.post(
-  '/api/uploads',
-  auth('editor'),
-  (req: Request, res: Response, next: NextFunction) => {
-    if (!cloudinaryConfigured) {
-      return res.status(503).json({
-        message:
-          'Media uploads are not configured. Add Cloudinary credentials to the server environment.',
-      });
-    }
-
-    upload.single('file')(req, res, (error) => {
-      if (error) {
-        return res.status(400).json({
-          message: error.message,
-        });
-      }
-
-      return next();
+app.post('/api/uploads/signature', auth('editor'), (req, res) => {
+  if (!cloudinaryConfigured) {
+    return res.status(503).json({
+      message: 'Media uploads are not configured. Add Cloudinary credentials to the server environment.',
     });
-  },
-  async (req: Request, res: Response) => {
-    try {
-      const file = (req as Request & {
-        file?: Express.Multer.File;
-      }).file;
-
-      if (!file) {
-        return res.status(400).json({
-          message: 'Choose an image or video file',
-        });
-      }
-
-      const resourceType = file.mimetype.startsWith('video/')
-        ? 'video'
-        : 'image';
-
-      const uploaded = await new Promise<any>((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-          {
-            folder: process.env.CLOUDINARY_FOLDER || 'glajnews',
-            resource_type: resourceType,
-          },
-          (error, result) => {
-            if (error) {
-              return reject(error);
-            }
-
-            return resolve(result);
-          }
-        );
-
-        stream.end(file.buffer);
-      });
-
-      return res.status(201).json({
-        url: uploaded.secure_url,
-        publicId: uploaded.public_id,
-        resourceType,
-      });
-    } catch (error) {
-      console.error('Upload error:', error);
-
-      return res.status(500).json({
-        message: 'Media upload failed',
-      });
-    }
   }
-);
+
+  const resourceType = req.body?.resourceType === 'video' ? 'video' : 'image';
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = process.env.CLOUDINARY_FOLDER || 'glajnews';
+  const signature = cloudinary.utils.api_sign_request(
+    { timestamp, folder },
+    process.env.CLOUDINARY_API_SECRET as string
+  );
+
+  return res.json({
+    cloudName: process.env.CLOUDINARY_CLOUD_NAME,
+    apiKey: process.env.CLOUDINARY_API_KEY,
+    timestamp,
+    folder,
+    signature,
+    resourceType,
+  });
+});
 
 // --------------------------------------------------
 // PUBLIC POSTS: GET ALL
@@ -990,10 +935,6 @@ app.use(
   }
 );
 
-// --------------------------------------------------
-// START SERVER
-// --------------------------------------------------
-
-app.listen(port, () => {
-  console.log(`GLAJ News API listening on port ${port}`);
-});
+// Vercel detects this default export and runs Express as a serverless function.
+// Local development starts the same app from src/dev.ts.
+export default app;

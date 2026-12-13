@@ -164,7 +164,7 @@ function PostCard({
     >
       <div className="thumb">
         {post.imageUrl && (
-          <img src={post.imageUrl} alt={post.title} />
+          <img src={post.imageUrl} alt={post.title} loading={featured ? "eager" : "lazy"} fetchPriority={featured ? "high" : "auto"} decoding="async" />
         )}
 
         {post.fileType === 'video' && (
@@ -371,11 +371,15 @@ function ShareStory({
 function Home() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     request<{ posts: Post[] }>('/posts')
-      .then((result) => setPosts(result.posts))
-      .catch((err) => setError(err.message));
+      .then((result) => { if (active) setPosts(result.posts); })
+      .catch((err) => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, []);
 
   // Always sort stories by publication date, newest first.
@@ -507,7 +511,11 @@ function Home() {
           </p>
         )}
 
-        {!posts.length && !error && (
+        {loading && !posts.length && (
+          <p className="notice" role="status">Loading the latest news…</p>
+        )}
+
+        {!loading && !posts.length && !error && (
           <p className="notice">No published stories yet.</p>
         )}
       </main>
@@ -523,8 +531,13 @@ function Listing() {
   const videos = location.pathname === '/videos';
 
   const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError('');
     const path = videos
       ? '/posts?type=video'
       : category
@@ -532,8 +545,10 @@ function Listing() {
         : '/posts';
 
     request<{ posts: Post[] }>(path)
-      .then((result) => setPosts(result.posts))
-      .catch(() => setPosts([]));
+      .then((result) => { if (active) setPosts(result.posts); })
+      .catch((err) => { if (active) { setPosts([]); setError(err.message); } })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [category, videos]);
 
   return (
@@ -549,7 +564,9 @@ function Listing() {
           ))}
         </div>
 
-        {!posts.length && (
+        {loading && !posts.length && <p className="notice" role="status">Loading stories…</p>}
+        {!loading && !posts.length && error && <p className="notice" role="alert">{error}</p>}
+        {!loading && !posts.length && !error && (
           <p className="notice">No stories found in this section.</p>
         )}
       </main>
@@ -562,11 +579,17 @@ function Listing() {
 function Article() {
   const { id } = useParams();
   const [post, setPost] = useState<Post | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
+    let active = true;
+    setPost(null); setLoading(true); setError('');
     request<{ post: Post }>(`/posts/${id}`)
-      .then((result) => setPost(result.post))
-      .catch(() => setPost(null));
+      .then((result) => { if (active) setPost(result.post); })
+      .catch((err) => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
   }, [id]);
 
   return (
@@ -590,6 +613,8 @@ function Article() {
                 className="article-image"
                 src={post.imageUrl}
                 alt={post.title}
+                fetchPriority="high"
+                decoding="async"
               />
             )}
 
@@ -603,8 +628,10 @@ function Article() {
               imageUrl={post.imageUrl}
             />
           </>
+        ) : loading ? (
+          <p className="notice" role="status">Loading this story…</p>
         ) : (
-          <h2>Story not found</h2>
+          <p className="notice" role="alert">{error || 'Story not found.'}</p>
         )}
       </main>
     </Shell>

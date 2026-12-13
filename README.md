@@ -1,6 +1,6 @@
 # GLAJ News — Firebase to TypeScript migration
 
-This is a replacement application split into a **Vercel frontend**, **Render Express API**, and **Neon PostgreSQL database**. It is based on the uploaded `glajnews-master.zip` source and retains its public navigation/category structure, editorial news layout, featured/trending story, latest-news list, article page, video category, contact form and admin content workflow. Original image assets from `public/image/` and `newpac.jpg` are retained.
+This is a replacement application split into a **Vercel frontend**, **Vercel-hosted Express API**, **Neon PostgreSQL database**, and **Cloudinary media storage**. It is based on the uploaded `glajnews-master.zip` source and retains its public navigation/category structure, editorial news layout, featured/trending story, latest-news list, article page, video category, contact form and admin content workflow. Original image assets from `public/image/` and `newpac.jpg` are retained.
 
 ## What was found in the source
 
@@ -14,8 +14,8 @@ This is a replacement application split into a **Vercel frontend**, **Render Exp
 ## Project layout
 
 ```text
-frontend/   Vite + React + TypeScript; deploy this directory to Vercel
-backend/    Express + TypeScript API; deploy this directory to Render
+frontend/   Vite + React + TypeScript; deploy this directory to one Vercel project
+backend/    Express + TypeScript API; deploy this directory to a second Vercel project
 backend/sql/schema.sql   Neon PostgreSQL schema
 ```
 
@@ -28,26 +28,61 @@ backend/sql/schema.sql   Neon PostgreSQL schema
 
 The admin creation command is run locally against the configured Neon database. Do not expose database credentials in the frontend.
 
-## 2. Render backend
+## 2. Deploy the Express backend to Vercel
 
-- Create a new **Web Service** from this repository.
-- Root directory: `backend`
-- Build command: `npm install && npm run build`
-- Start command: `npm start`
-- Add environment variables: `NODE_ENV=production`, `DATABASE_URL`, `JWT_SECRET` (long random secret), and `FRONTEND_URL` (your deployed Vercel origin; comma-separated origins are supported).
-- Configure Cloudinary variables `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` and optionally `CLOUDINARY_FOLDER` to enable media uploads.
-- Health check path: `/api/health`.
+Use the **same GitHub repository** as the frontend, but create a separate Vercel project for the backend.
 
-## 3. Vercel frontend
+1. In Vercel, choose **Add New → Project** and import `James-Monkumon/glaj-news`.
+2. Set the project name to `glajnews-api` (or another name you choose).
+3. Set **Root Directory** to `backend`.
+4. Keep the detected Node.js / Express framework settings. The Express app is exported from `src/server.ts`; Vercel runs it as a Function.
+5. Add these environment variables to Production and Preview as needed:
+   - `NODE_ENV=production`
+   - `DATABASE_URL` — use the Neon **pooled** connection string, with SSL enabled.
+   - `JWT_SECRET` — use the same strong secret as your existing backend so existing tokens remain valid until they expire.
+   - `FRONTEND_URL` — comma-separated exact origins, e.g. `https://YOUR-FRONTEND-DOMAIN.vercel.app,https://glajnews.com`.
+   - `SITE_URL` — your public website origin, e.g. `https://glajnews.com`.
+   - `CLOUDINARY_CLOUD_NAME`
+   - `CLOUDINARY_API_KEY`
+   - `CLOUDINARY_API_SECRET`
+   - `CLOUDINARY_FOLDER=glajnews`
+6. Deploy. The API health endpoint is `https://YOUR-API-PROJECT.vercel.app/api/health`.
 
-- Import the repository into Vercel.
-- Root directory: `frontend`.
-- Framework preset: Vite.
-- Build command: `npm run build`; output directory: `dist`.
-- Add `VITE_API_URL=https://YOUR-RENDER-SERVICE.onrender.com/api`.
-- Redeploy after setting the environment variable.
+Do not run the database migration or create a new admin account as part of this hosting move. The existing Neon database and its records are retained.
 
-The Vite config does not need a special rewrite for the SPA on Vercel; Vercel's Vite preset handles client-side routes. If deploying with a custom configuration, ensure routes such as `/posts/:id` and `/auth/login` fall back to `index.html`.
+### Vercel backend notes
+
+- Vercel detects the default-exported Express app in `backend/src/server.ts`.
+- Local development still runs a normal HTTP listener from `backend/src/dev.ts`.
+- The API reuses a small PostgreSQL pool across warm function invocations. A Neon pooled connection string is recommended.
+- Admin media uploads are signed by the API and sent directly from the browser to Cloudinary. This avoids routing large media files through a Vercel Function request body.
+- The `/api/health` endpoint checks database connectivity as well as API availability.
+
+## 3. Connect the Vercel frontend
+
+The existing frontend Vercel project remains in place.
+
+1. Open the existing frontend project in Vercel.
+2. Go to **Settings → Environment Variables**.
+3. Set `VITE_API_URL` to `https://YOUR-API-PROJECT.vercel.app/api` (replace with the actual backend deployment domain).
+4. Save and redeploy the frontend.
+5. In `frontend/vercel.json`, update the social-preview rewrite destination from the old Render URL to `https://YOUR-API-PROJECT.vercel.app/social/posts/:id`, then commit and push that change. This keeps social sharing previews working for crawlers.
+
+For local development, `frontend/.env.example` continues to use `http://localhost:4000/api`. Create a local `frontend/.env` from that example. For a production build, set the Vercel environment variable instead.
+
+### Safe cutover
+
+Keep the Render service running until all checks pass on the new Vercel API. Test:
+
+- `GET /api/health` returns `status: "ok"` and `database: "connected"`.
+- `GET /api/posts` returns the expected published stories.
+- Admin login and `/api/auth/me`.
+- Create, edit and soft-delete a test article.
+- Upload an image and a video to Cloudinary.
+- Contact form submission and admin message listing.
+- Article links and social preview metadata.
+
+Only after those checks pass should you update all production frontend references to the new API and consider retiring Render. Do not delete Neon or Cloudinary resources.
 
 ## API
 
@@ -87,7 +122,7 @@ Terminal 2:
 cd frontend && cp .env.example .env && npm install && npm run dev
 ```
 
-Frontend defaults to `http://localhost:4000/api` for the API and Vite runs on `http://localhost:5173`.
+Frontend defaults to `http://localhost:4000/api` for the API and Vite runs on `http://localhost:5173`. The backend runs locally on `http://localhost:4000`.
 
 ## Scope / follow-up work
 

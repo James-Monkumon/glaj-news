@@ -1,12 +1,12 @@
 
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap');
+/* Use local system fonts first: avoid blocking the page on third-party font hosts. */
 
 /* ========================================
    1. GLOBAL STYLES
 ======================================== */
 
 :root {
-  font-family: 'DM Sans', sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
   color: #172536;
   background: #fff;
   font-synthesis: none;
@@ -170,7 +170,7 @@ img {
 
 .section-heading h1,
 .section-heading h2 {
-  font-family: 'Playfair Display', serif;
+  font-family: Georgia, 'Times New Roman', serif;
   text-transform: capitalize;
   font-size: 24px;
   margin: 0;
@@ -275,7 +275,7 @@ img {
 }
 
 .feature-card h3 {
-  font: 700 27px/1.25 'Playfair Display', serif;
+  font: 700 27px/1.25 Georgia, 'Times New Roman', serif;
   margin: 10px 0;
 }
 
@@ -303,7 +303,7 @@ img {
 }
 
 .empty-feature h1 {
-  font: 800 34px 'Playfair Display', serif;
+  font: 800 34px Georgia, 'Times New Roman', serif;
 }
 
 /* ========================================
@@ -347,7 +347,7 @@ img {
 }
 
 .post-copy h3 {
-  font: 700 16px/1.35 'Playfair Display', serif;
+  font: 700 16px/1.35 Georgia, 'Times New Roman', serif;
   margin: 8px 0 10px;
 }
 
@@ -397,7 +397,7 @@ img {
 }
 
 .article h1 {
-  font: 800 40px/1.15 'Playfair Display', serif;
+  font: 800 40px/1.15 Georgia, 'Times New Roman', serif;
   margin: 12px 0;
 }
 
@@ -418,8 +418,29 @@ img {
   line-height: 1.85;
   color: #344454;
   padding-top: 20px;
+  overflow-wrap: anywhere;
 }
 
+.article-content p {
+  margin: 0 0 1.35em;
+  line-height: 1.85;
+}
+
+.article-content p:last-child { margin-bottom: 0; }
+.article-content h2, .article-content h3, .article-content h4 {
+  color: #172536;
+  line-height: 1.35;
+  margin: 1.5em 0 0.65em;
+}
+.article-content ul, .article-content ol {
+  padding-left: 1.5em;
+  margin: 0 0 1.35em;
+}
+.article-content li { margin: 0 0 0.5em; }
+.article-content blockquote {
+  margin: 1.5em 0; padding: 0.2em 1em;
+  border-left: 3px solid #d99a25; color: #526273;
+}
 .article-content img {
   max-width: 100%;
 }
@@ -463,7 +484,7 @@ footer {
 }
 
 .footer-brand h2 {
-  font: 700 22px 'Playfair Display', serif;
+  font: 700 22px Georgia, 'Times New Roman', serif;
   margin: 6px 0;
 }
 
@@ -521,7 +542,7 @@ footer {
 
 .auth-card h1 {
   text-align: center;
-  font: 700 27px 'Playfair Display', serif;
+  font: 700 27px Georgia, 'Times New Roman', serif;
   margin: 12px 0 4px;
 }
 
@@ -669,7 +690,7 @@ footer {
 }
 
 .admin-top h1 {
-  font: 700 29px 'Playfair Display', serif;
+  font: 700 29px Georgia, 'Times New Roman', serif;
   margin: 6px 0 24px;
 }
 
@@ -724,7 +745,7 @@ footer {
 }
 
 .editor h2 {
-  font: 700 19px 'Playfair Display', serif;
+  font: 700 19px Georgia, 'Times New Roman', serif;
   display: flex;
   gap: 8px;
   align-items: center;
