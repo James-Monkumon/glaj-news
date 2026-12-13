@@ -2,9 +2,12 @@ import 'dotenv/config';
 
 import express, { type Request, type Response, type NextFunction } from 'express';
 import cors from 'cors';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
+import { createRequire } from 'node:module';
+import { rateLimit } from 'express-rate-limit';
 import { registerApiRoutes } from './routes/api.routes.js';
+
+const require = createRequire(import.meta.url);
+const helmet = require('helmet') as () => import('express').RequestHandler;
 
 const app = express();
 
