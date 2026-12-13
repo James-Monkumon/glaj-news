@@ -4,3 +4,8 @@ build/
 .env
 .env.*.local
 .DS_Store
+
+# Environment files (keep safe templates in Git)
+.env.*
+!.env.example
+!.env.production.example

@@ -1,3 +1,73 @@
+# GLAJ News — Project Structure
+
+## Application architecture
+
+The project is organised as two independently installable applications:
+
+- `frontend/`: React, TypeScript and Vite website.
+- `backend/`: Express, TypeScript and PostgreSQL API.
+
+### Frontend source map
+
+- `src/pages/`: route-level screens (home, article, category, search, contact).
+- `src/pages/admin/`: login and administration screens.
+- `src/components/layout/`: shared site header, footer, shell and story cards.
+- `src/services/`: API client, request caching and Cloudinary upload helper.
+- `src/utils/`: category and story-type normalisation.
+- `src/styles/`: global site styles and article reading typography.
+- `src/App.tsx`: route table only.
+- `src/main.tsx`: React application entrypoint.
+
+`src/api.ts` remains as a compatibility re-export. Existing imports can continue to work while new code imports from `src/services/api.ts`.
+
+### Backend source map
+
+- `src/app.ts`: Express middleware, CORS, rate limiting and error handling.
+- `src/server.ts`: serverless entrypoint re-export used by Vercel.
+- `src/dev.ts`: local/Render HTTP server entrypoint.
+- `src/routes/api.routes.ts`: existing API endpoint registration and response behaviour.
+- `src/config/database.ts`: PostgreSQL connection pool.
+- `src/db.ts`: compatibility re-export for the database pool.
+- `sql/`: database schema and migration assets.
+
+The existing API paths, JSON response shapes, authentication roles, PostgreSQL schema and Cloudinary direct-upload flow are preserved in this organisational refactor.
+
+## Local development
+
+Run the backend in one terminal:
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+Run the frontend in another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The local frontend environment should use:
+
+```env
+VITE_API_URL=http://localhost:4000/api
+```
+
+For the deployed frontend, set `VITE_API_URL` in the Vercel project environment variables to the deployed API base URL ending in `/api`. Do not use `localhost` in Vercel production settings.
+
+Build both applications before deployment:
+
+```bash
+cd backend
+npm run build
+
+cd ../frontend
+npm run build
+```
+
 # GLAJ News — Firebase to TypeScript migration
 
 This is a replacement application split into a **Vercel frontend**, **Vercel-hosted Express API**, **Neon PostgreSQL database**, and **Cloudinary media storage**. It is based on the uploaded `glajnews-master.zip` source and retains its public navigation/category structure, editorial news layout, featured/trending story, latest-news list, article page, video category, contact form and admin content workflow. Original image assets from `public/image/` and `newpac.jpg` are retained.
