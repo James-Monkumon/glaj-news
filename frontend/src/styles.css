@@ -408,41 +408,113 @@ img {
 }
 
 .article-image {
+  display: block;
   width: 100%;
-  max-height: 520px;
+  max-height: 550px;
   object-fit: cover;
+  border-radius: 8px;
+  margin: 24px 0;
+}
+
+video.article-image {
+  background: #000;
+  object-fit: contain;
 }
 
 .article-content {
   font-size: 17px;
-  line-height: 1.85;
+  line-height: 1.9;
   color: #344454;
   padding-top: 20px;
   overflow-wrap: anywhere;
 }
 
 .article-content p {
-  margin: 0 0 1.35em;
-  line-height: 1.85;
+  margin: 0 0 22px;
+  line-height: 1.9;
 }
 
-.article-content p:last-child { margin-bottom: 0; }
-.article-content h2, .article-content h3, .article-content h4 {
+.article-content p:last-child {
+  margin-bottom: 0;
+}
+
+.article-content h2 {
+  font-size: 27px;
+  line-height: 1.4;
+  margin: 32px 0 16px;
   color: #172536;
-  line-height: 1.35;
-  margin: 1.5em 0 0.65em;
 }
-.article-content ul, .article-content ol {
-  padding-left: 1.5em;
-  margin: 0 0 1.35em;
+
+.article-content h3 {
+  font-size: 22px;
+  line-height: 1.4;
+  margin: 26px 0 14px;
+  color: #172536;
 }
-.article-content li { margin: 0 0 0.5em; }
+
+.article-content h4 {
+  font-size: 19px;
+  line-height: 1.4;
+  margin: 22px 0 12px;
+  color: #172536;
+}
+
+.article-content strong {
+  font-weight: 700;
+}
+
+.article-content em {
+  font-style: italic;
+}
+
+.article-content ul,
+.article-content ol {
+  margin: 18px 0 24px;
+  padding-left: 30px;
+}
+
+.article-content li {
+  margin-bottom: 9px;
+}
+
 .article-content blockquote {
-  margin: 1.5em 0; padding: 0.2em 1em;
-  border-left: 3px solid #d99a25; color: #526273;
+  border-left: 4px solid #d99a25;
+  margin: 24px 0;
+  padding: 12px 20px;
+  background: #f7f7f7;
+  color: #526273;
 }
+
 .article-content img {
   max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.article-content a {
+  color: #c68b1d;
+  text-decoration: underline;
+}
+
+.article-content hr {
+  border: 0;
+  border-top: 1px solid #e5e9ed;
+  margin: 28px 0;
+}
+
+.article-content pre {
+  background: #f4f6f8;
+  padding: 16px;
+  border-radius: 6px;
+  overflow-x: auto;
+  font-size: 14px;
+}
+
+.article-content code {
+  background: #f4f6f8;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: 0.9em;
 }
 
 /* ========================================
@@ -967,12 +1039,29 @@ footer {
     grid-column: 1 / -1;
   }
 
+  .article {
+    padding-top: 35px;
+  }
+
   .article h1 {
     font-size: 30px;
   }
 
   .article-content {
     font-size: 15px;
+    line-height: 1.85;
+  }
+
+  .article-content h2 {
+    font-size: 23px;
+  }
+
+  .article-content h3 {
+    font-size: 20px;
+  }
+
+  .article-image {
+    max-height: 350px;
   }
 
   .admin {
@@ -1009,6 +1098,15 @@ footer {
 
   .admin-top > span {
     display: none;
+  }
+
+  .editor {
+    padding: 17px;
+  }
+
+  .rich-editor .tiptap {
+    min-height: 220px;
+    font-size: 15px;
   }
 }
 
@@ -1048,11 +1146,28 @@ footer {
   .admin-stats div {
     padding: 12px;
   }
+
+  .article h1 {
+    font-size: 27px;
+  }
+
+  .social-share {
+    padding: 15px;
+  }
+
+  .editor-toolbar {
+    gap: 4px;
+    padding: 7px;
+  }
+
+  .editor-toolbar button {
+    min-width: 32px;
+    height: 32px;
+  }
 }
 
-
 /* =====================================
-   GLAJ NEWS - SOCIAL MEDIA SHARING
+   18. GLAJ NEWS - SOCIAL MEDIA SHARING
 ===================================== */
 
 .social-share {
@@ -1147,8 +1262,105 @@ footer {
   .share-buttons button {
     flex: 1 1 40%;
   }
+}
 
-  .social-share {
-    padding: 15px;
-  }
+/* =====================================
+   19. RICH TEXT EDITOR - TIPTAP
+===================================== */
+
+.rich-editor {
+  width: 100%;
+  border: 1px solid #d5d5d5;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.editor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px;
+  border-bottom: 1px solid #e5e5e5;
+  background: #f8f8f8;
+}
+
+.editor-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: #333;
+  cursor: pointer;
+}
+
+.editor-toolbar button:hover {
+  background: #e8e8e8;
+}
+
+.editor-toolbar button.active {
+  background: #102b46;
+  color: #fff;
+}
+
+.editor-toolbar button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.rich-editor .tiptap {
+  min-height: 280px;
+  padding: 16px;
+  outline: none;
+  color: #222;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.rich-editor .tiptap p {
+  margin: 0 0 16px;
+}
+
+.rich-editor .tiptap h2 {
+  margin: 24px 0 12px;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.rich-editor .tiptap h3 {
+  margin: 22px 0 10px;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.rich-editor .tiptap ul,
+.rich-editor .tiptap ol {
+  padding-left: 28px;
+  margin-bottom: 16px;
+}
+
+.rich-editor .tiptap li {
+  margin-bottom: 6px;
+}
+
+.rich-editor .tiptap blockquote {
+  border-left: 4px solid #d99a25;
+  padding-left: 14px;
+  margin: 16px 0;
+  color: #526273;
+}
+
+.rich-editor .tiptap a {
+  color: #c68b1d;
+  text-decoration: underline;
+}
+
+.rich-editor .tiptap:focus {
+  outline: none;
 }

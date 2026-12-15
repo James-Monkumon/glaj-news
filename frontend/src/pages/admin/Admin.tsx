@@ -1,8 +1,23 @@
+
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from "react-router-dom";
-import { Plus, Trash2, LogOut, Pencil, Save, XCircle } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import {
+  Plus,
+  Trash2,
+  LogOut,
+  Pencil,
+  Save,
+  XCircle,
+} from 'lucide-react';
+
 import { request, uploadMedia, type Post } from '../../api';
-import { categories, normalizeCategory, normalizeStoryType } from '../../utils/categories';
+import {
+  categories,
+  normalizeCategory,
+  normalizeStoryType,
+} from '../../utils/categories';
+
+import RichTextEditor from '../../components/RichTextEditor';
 
 /* ADMIN DASHBOARD */
 
@@ -14,9 +29,14 @@ export function Admin() {
   const [imageUrl, setImageUrl] = useState('');
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [category, setCategory] = useState('politics');
+
   const [fileType, setFileType] = useState<'image' | 'video'>('image');
+
   const [publishBy, setPublishBy] = useState('GLAJ News');
-  const [blogType, setBlogType] = useState<'Normal' | 'Trending'>('Normal');
+
+  const [blogType, setBlogType] = useState<'Normal' | 'Trending'>(
+    'Normal'
+  );
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [msg, setMsg] = useState('');
@@ -24,6 +44,7 @@ export function Admin() {
 
   const nav = useNavigate();
 
+  // LOAD STORIES
   async function load() {
     try {
       const result = await request<{ posts: Post[] }>('/posts');
@@ -37,6 +58,7 @@ export function Admin() {
     load();
   }, []);
 
+  // RESET FORM
   function resetForm() {
     setTitle('');
     setContent('');
@@ -49,41 +71,72 @@ export function Admin() {
     setEditingId(null);
   }
 
+  // EDIT EXISTING STORY
   function editPost(post: Post) {
     setEditingId(post.id);
+
     setTitle(post.title);
-    setContent(post.content);
+    setContent(post.content || '');
     setImageUrl(post.imageUrl || '');
     setMediaFile(null);
+
     setCategory(normalizeCategory(post.category));
     setFileType(post.fileType);
+
     setPublishBy(post.PublishBy || 'GLAJ News');
     setBlogType(normalizeStoryType(post.Blogtype));
 
     setMsg('Editing: ' + post.title);
 
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    });
   }
 
+  // SAVE OR UPDATE STORY
   async function saveStory(event: React.FormEvent) {
     event.preventDefault();
+
+    if (saving) return;
+
+    // Validate article content.
+    const plainText = content
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ')
+      .trim();
+
+    if (!plainText) {
+      setMsg('Please write your article content.');
+      return;
+    }
+
+    if (!title.trim()) {
+      setMsg('Please enter an article headline.');
+      return;
+    }
+
     setSaving(true);
     setMsg('');
 
     try {
       let finalImageUrl = imageUrl;
 
+      // UPLOAD NEW MEDIA IF SELECTED
       if (mediaFile) {
         const uploaded = await uploadMedia(mediaFile);
         finalImageUrl = uploaded.url;
       }
 
       if (!finalImageUrl) {
-        throw new Error('Choose a media file or provide a media URL');
+        throw new Error(
+          'Choose a media file or provide a media URL'
+        );
       }
 
+      // ARTICLE DATA
       const body = {
-        title,
+        title: title.trim(),
         content,
         imageUrl: finalImageUrl,
         fileType,
@@ -92,6 +145,7 @@ export function Admin() {
         blogType,
       };
 
+      // UPDATE EXISTING STORY
       if (editingId) {
         await request(`/posts/${editingId}`, {
           method: 'PATCH',
@@ -100,6 +154,7 @@ export function Admin() {
 
         setMsg('Story updated successfully.');
       } else {
+        // CREATE NEW STORY
         await request('/posts', {
           method: 'POST',
           body: JSON.stringify(body),
@@ -109,7 +164,9 @@ export function Admin() {
       }
 
       resetForm();
+
       await load();
+
     } catch (error) {
       setMsg((error as Error).message);
     } finally {
@@ -117,19 +174,30 @@ export function Admin() {
     }
   }
 
+  // DELETE STORY
   async function del(id: string) {
     if (!confirm('Delete this story?')) return;
 
     try {
-      await request(`/posts/${id}`, { method: 'DELETE' });
+      await request(`/posts/${id}`, {
+        method: 'DELETE',
+      });
 
       setMsg('Story deleted successfully.');
+
+      // If the deleted story is currently being edited, reset the form.
+      if (editingId === id) {
+        resetForm();
+      }
+
       await load();
+
     } catch (error) {
       setMsg((error as Error).message);
     }
   }
 
+  // LOGOUT
   function logout() {
     localStorage.removeItem('glaj_token');
     nav('/auth/login');
@@ -137,6 +205,9 @@ export function Admin() {
 
   return (
     <main className="admin">
+
+      {/* SIDEBAR */}
+
       <aside>
         <Link to="/" className="admin-brand">
           <img src="/image/logo.png" alt="GLAJ News" />
@@ -145,15 +216,24 @@ export function Admin() {
 
         <p>CONTENT MANAGEMENT</p>
 
-        <Link to="/auth/dashboard/admin">Overview</Link>
-        <Link to="/">View website</Link>
+        <Link to="/auth/dashboard/admin">
+          Overview
+        </Link>
+
+        <Link to="/">
+          View website
+        </Link>
 
         <button onClick={logout}>
-          <LogOut size={16} /> Sign out
+          <LogOut size={16} />
+          Sign out
         </button>
       </aside>
 
+      {/* MAIN DASHBOARD */}
+
       <section className="admin-main">
+
         <div className="admin-top">
           <div>
             <small>ADMINISTRATION</small>
@@ -163,7 +243,10 @@ export function Admin() {
           <span>Editorial workspace</span>
         </div>
 
+        {/* STATISTICS */}
+
         <div className="admin-stats">
+
           <div>
             <span>Published stories</span>
             <b>{posts.length}</b>
@@ -172,43 +255,68 @@ export function Admin() {
           <div>
             <span>Categories</span>
             <b>
-              {new Set(
-                posts.map((post) => normalizeCategory(post.category))
-              ).size}
+              {
+                new Set(
+                  posts.map((post) =>
+                    normalizeCategory(post.category)
+                  )
+                ).size
+              }
             </b>
           </div>
+
         </div>
 
+        {/* ADMIN COLUMNS */}
+
         <div className="admin-columns">
+
+          {/* STORY EDITOR */}
+
           <form className="editor" onSubmit={saveStory}>
+
             <h2>
-              {editingId ? <Pencil size={20} /> : <Plus size={20} />}
+              {editingId ? (
+                <Pencil size={20} />
+              ) : (
+                <Plus size={20} />
+              )}
+
               {editingId ? 'Edit story' : 'Create a story'}
             </h2>
 
+            {/* HEADLINE */}
+
             <label>
               Headline
+
               <input
                 required
                 maxLength={180}
                 value={title}
-                onChange={(event) => setTitle(event.target.value)}
+                onChange={(event) =>
+                  setTitle(event.target.value)
+                }
+                placeholder="Enter article headline"
               />
             </label>
+
+            {/* RICH TEXT EDITOR */}
 
             <label>
               Article content
-              <textarea
-                required
-                rows={7}
+
+              <RichTextEditor
                 value={content}
-                onChange={(event) => setContent(event.target.value)}
-                placeholder="Write the story (HTML is supported)"
+                onChange={setContent}
               />
             </label>
 
+            {/* MEDIA UPLOAD */}
+
             <label>
               Upload image / video
+
               <input
                 type="file"
                 accept={
@@ -217,10 +325,14 @@ export function Admin() {
                     : 'image/png,image/jpeg,image/webp,image/gif'
                 }
                 onChange={(event) =>
-                  setMediaFile(event.target.files?.[0] || null)
+                  setMediaFile(
+                    event.target.files?.[0] || null
+                  )
                 }
               />
             </label>
+
+            {/* MEDIA URL */}
 
             <label>
               {editingId
@@ -231,45 +343,65 @@ export function Admin() {
                 required={!mediaFile}
                 type="url"
                 value={imageUrl}
-                onChange={(event) => setImageUrl(event.target.value)}
+                onChange={(event) =>
+                  setImageUrl(event.target.value)
+                }
                 placeholder="https://..."
               />
             </label>
 
+            {/* CATEGORY AND MEDIA TYPE */}
+
             <div className="form-row">
+
               <label>
                 Category
+
                 <select
                   value={category}
-                  onChange={(event) => setCategory(event.target.value)}
+                  onChange={(event) =>
+                    setCategory(event.target.value)
+                  }
                 >
                   {categories.map((item) => (
-                    <option key={item} value={item}>{item}</option>
+                    <option key={item} value={item}>
+                      {item}
+                    </option>
                   ))}
                 </select>
               </label>
 
               <label>
                 Media type
+
                 <select
                   value={fileType}
                   onChange={(event) =>
-                    setFileType(event.target.value as 'image' | 'video')
+                    setFileType(
+                      event.target.value as 'image' | 'video'
+                    )
                   }
                 >
                   <option value="image">Image</option>
                   <option value="video">Video</option>
                 </select>
               </label>
+
             </div>
 
+            {/* STORY TYPE AND AUTHOR */}
+
             <div className="form-row">
+
               <label>
                 Story type
+
                 <select
                   value={blogType}
                   onChange={(event) =>
-                    setBlogType(event.target.value as 'Normal' | 'Trending')
+                    setBlogType(
+                      event.target.value as 'Normal' | 'Trending'
+                    )
                   }
                 >
                   <option value="Normal">Normal</option>
@@ -279,20 +411,42 @@ export function Admin() {
 
               <label>
                 Published by
+
                 <input
                   value={publishBy}
-                  onChange={(event) => setPublishBy(event.target.value)}
+                  onChange={(event) =>
+                    setPublishBy(event.target.value)
+                  }
                   required
                 />
               </label>
+
             </div>
 
-            {msg && <p className="notice">{msg}</p>}
+            {/* NOTIFICATION */}
+
+            {msg && (
+              <p className="notice">
+                {msg}
+              </p>
+            )}
+
+            {/* ACTION BUTTONS */}
 
             <div className="form-row">
-              <button className="primary" disabled={saving}>
-                {saving ? 'Saving...' : editingId ? (
-                  <><Save size={16} /> Save changes</>
+
+              <button
+                type="submit"
+                className="primary"
+                disabled={saving}
+              >
+                {saving ? (
+                  'Saving...'
+                ) : editingId ? (
+                  <>
+                    <Save size={16} />
+                    Save changes
+                  </>
                 ) : (
                   'Publish story'
                 )}
@@ -307,28 +461,45 @@ export function Admin() {
                     setMsg('');
                   }}
                 >
-                  <XCircle size={16} /> Cancel edit
+                  <XCircle size={16} />
+                  Cancel edit
                 </button>
               )}
+
             </div>
+
           </form>
 
+          {/* RECENT STORIES */}
+
           <div className="editor">
+
             <h2>Recent stories</h2>
 
             {posts.slice(0, 30).map((post) => (
+
               <div className="manage-row" key={post.id}>
+
                 <div>
                   <b>{post.title}</b>
+
                   <small>
-                    {normalizeCategory(post.category)} ·{' '}
-                    {normalizeStoryType(post.Blogtype)} ·{' '}
-                    {new Date(post.createdAt).toLocaleDateString()}
+                    {normalizeCategory(post.category)}
+                    {' · '}
+                    {normalizeStoryType(post.Blogtype)}
+                    {' · '}
+                    {new Date(
+                      post.createdAt
+                    ).toLocaleDateString()}
                   </small>
                 </div>
 
                 <div className="manage-actions">
+
+                  {/* EDIT */}
+
                   <button
+                    type="button"
                     className="edit-button"
                     onClick={() => editPost(post)}
                     aria-label="Edit story"
@@ -337,19 +508,33 @@ export function Admin() {
                     <Pencil size={17} />
                   </button>
 
+                  {/* DELETE */}
+
                   <button
+                    type="button"
                     onClick={() => del(post.id)}
                     aria-label="Delete story"
                     title="Delete story"
                   >
                     <Trash2 size={17} />
                   </button>
+
                 </div>
+
               </div>
+
             ))}
+
+            {posts.length === 0 && (
+              <p>No stories available yet.</p>
+            )}
+
           </div>
+
         </div>
+
       </section>
+
     </main>
   );
 }
