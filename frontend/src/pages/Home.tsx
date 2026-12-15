@@ -2,62 +2,58 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, ArrowRight } from 'lucide-react';
-import { request, type Post } from '../api';
+import { getPosts, readCachedPosts, type Post } from '../api';
 import { Shell } from '../components/layout/SiteLayout';
 import { PostCard } from '../components/news/PostCard';
 import { categories, normalizeCategory, normalizeStoryType } from '../utils/categories';
 
-const CACHE_KEY = 'glaj-news-home-posts';
-
-// Read previously saved articles before rendering the homepage.
-function readCachedPosts(): Post[] {
-  try {
-    const cached = localStorage.getItem(CACHE_KEY);
-    if (!cached) return [];
-
-    const parsed = JSON.parse(cached);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
+const HOME_POSTS_PATH = '/posts?limit=100';
+const REFRESH_INTERVAL_MS = 60_000;
 
 /* HOME PAGE */
 
 export function Home() {
-  const [posts, setPosts] = useState<Post[]>(() => readCachedPosts());
+  const [posts, setPosts] = useState<Post[]>(() => readCachedPosts(HOME_POSTS_PATH));
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(() => posts.length === 0);
+  const [showingCached, setShowingCached] = useState(false);
+  const [loading, setLoading] = useState(() => readCachedPosts(HOME_POSTS_PATH).length === 0);
 
   useEffect(() => {
     let active = true;
+    let refreshing = false;
 
-    // Fetch fresh stories without removing the existing cached stories.
-    request<{ posts: Post[] }>('/posts')
-      .then((result) => {
+    const refreshPosts = async () => {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const result = await getPosts(HOME_POSTS_PATH);
         if (!active) return;
-
-        const freshPosts = result.posts || [];
-
-        setPosts(freshPosts);
-        setError('');
-
-        // Save fresh articles for the next visit.
-        try {
-          localStorage.setItem(CACHE_KEY, JSON.stringify(freshPosts));
-        } catch {
-          // The homepage still works if browser storage is unavailable.
-        }
-      })
-      .catch((err) => {
-        if (active) setError(err.message);
-      })
-      .finally(() => {
+        setPosts(result.posts);
+        setShowingCached(result.fromCache);
+        setError(result.error || '');
+      } catch (err) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Could not load news.');
+      } finally {
+        refreshing = false;
         if (active) setLoading(false);
-      });
+      }
+    };
+
+    void refreshPosts();
+    const interval = window.setInterval(refreshPosts, REFRESH_INTERVAL_MS);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void refreshPosts();
+    };
+    const refreshWhenOnline = () => void refreshPosts();
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    window.addEventListener('online', refreshWhenOnline);
 
     return () => {
       active = false;
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.removeEventListener('online', refreshWhenOnline);
     };
   }, []);
 
@@ -182,10 +178,10 @@ export function Home() {
           );
         })}
 
-        {error && (
-          <p className="notice">
+        {(showingCached || error) && (
+          <p className="notice" role="status">
             {posts.length
-              ? 'Could not refresh the news. Showing previously saved stories.'
+              ? 'Showing previously saved stories. News will refresh automatically when the connection is available.'
               : `API connection: ${error}`}
           </p>
         )}

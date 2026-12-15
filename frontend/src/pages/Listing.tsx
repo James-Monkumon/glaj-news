@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { Shell } from '../components/layout/SiteLayout';
 import { PostCard } from '../components/news/PostCard';
-import { request, type Post } from '../api';
+import { getPosts, readCachedPosts, type Post } from '../api';
+
+const REFRESH_INTERVAL_MS = 60_000;
 
 /* CATEGORY AND VIDEO LISTING */
 
@@ -11,26 +13,59 @@ export function Listing() {
   const location = useLocation();
   const videos = location.pathname === '/videos';
 
-  const [posts, setPosts] = useState<Post[]>([]);
-  const [loading, setLoading] = useState(true);
+  const path = videos
+    ? '/posts?type=video&limit=100'
+    : category
+      ? `/posts?category=${encodeURIComponent(category)}&limit=100`
+      : '/posts?limit=100';
+  const [posts, setPosts] = useState<Post[]>(() => readCachedPosts(path));
+  const [loading, setLoading] = useState(() => readCachedPosts(path).length === 0);
   const [error, setError] = useState('');
+  const [showingCached, setShowingCached] = useState(false);
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    setError('');
-    const path = videos
-      ? '/posts?type=video'
-      : category
-        ? `/posts?category=${encodeURIComponent(category)}`
-        : '/posts';
+    let refreshing = false;
 
-    request<{ posts: Post[] }>(path)
-      .then((result) => { if (active) setPosts(result.posts); })
-      .catch((err) => { if (active) { setPosts([]); setError(err.message); } })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [category, videos]);
+    const refreshPosts = async () => {
+      if (refreshing) return;
+      refreshing = true;
+      try {
+        const result = await getPosts(path);
+        if (!active) return;
+        setPosts(result.posts);
+        setShowingCached(result.fromCache);
+        setError(result.error || '');
+      } catch (err) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Could not load stories.');
+      } finally {
+        refreshing = false;
+        if (active) setLoading(false);
+      }
+    };
+
+    setPosts(readCachedPosts(path));
+    setLoading(readCachedPosts(path).length === 0);
+    setError('');
+    setShowingCached(false);
+    void refreshPosts();
+
+    const interval = window.setInterval(refreshPosts, REFRESH_INTERVAL_MS);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void refreshPosts();
+    };
+    const refreshWhenOnline = () => void refreshPosts();
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    window.addEventListener('online', refreshWhenOnline);
+
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      window.removeEventListener('online', refreshWhenOnline);
+    };
+  }, [path]);
 
   return (
     <Shell>
@@ -46,6 +81,11 @@ export function Listing() {
         </div>
 
         {loading && !posts.length && <p className="notice" role="status">Loading stories…</p>}
+        {(showingCached || error) && posts.length > 0 && (
+          <p className="notice" role="status">
+            Showing previously saved stories. This section will refresh automatically when the connection is available.
+          </p>
+        )}
         {!loading && !posts.length && error && <p className="notice" role="alert">{error}</p>}
         {!loading && !posts.length && !error && (
           <p className="notice">No stories found in this section.</p>
